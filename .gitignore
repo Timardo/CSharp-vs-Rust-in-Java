@@ -1,0 +1,12 @@
+# CSharp
+**/.vs
+**/bin
+**/obj
+
+# Rust
+**/.idea
+**/target
+
+# Java
+**/build
+**/.gradle

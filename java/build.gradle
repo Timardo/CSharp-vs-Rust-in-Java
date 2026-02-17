@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'net.timardo'
+version = '1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(22) 
+    }
+}
+
+application {
+    mainClass = 'net.timardo.Main'
+}
+
+task buildRust(type: Exec) {
+    workingDir '../rust'
+    commandLine 'cargo', 'build', '--release'
+}
+
+task buildCSharp(type: Exec) {
+    workingDir '../csharp'
+    commandLine 'dotnet', 'publish', '-c', 'Release', '-r', 'win-x64', '--self-contained'
+}
+
+run {
+    dependsOn buildRust, buildCSharp
+
+    systemProperty "java.library.path", 
+        file("../rust/target/release").absolutePath + File.pathSeparator +
+        file("../csharp/bin/Release/net8.0/win-x64/publish").absolutePath
+
+    jvmArgs += ["--enable-native-access=ALL-UNNAMED"]
+}
